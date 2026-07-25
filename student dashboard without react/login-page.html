@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div id="login">
+        <form id="loginForm">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required><br><br>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required><br><br>
+
+            <div class="button-row">
+                <input type="submit" value="Login">
+                <input type="button" value="Register" onclick="window.location.href='register.html'">
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const adminEmail = 'sonofwisdom02@gmail.com';
+        const adminPassword = 'Vaibhav123';
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const enteredEmail = document.getElementById('email').value;
+            const enteredPassword = document.getElementById('password').value;
+            const savedUser = JSON.parse(localStorage.getItem('registeredUser') || 'null');
+
+            if (enteredEmail === adminEmail && enteredPassword === adminPassword) {
+                window.location.href = 'dashboard.html';
+            } else if (savedUser && savedUser.email === enteredEmail) {
+                if (savedUser.password === enteredPassword) {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert('Wrong password. Please try again.');
+                }
+            } else {
+                alert('This email is not registered. Please register first.');
+            }
+        });
+    </script>
+</body>
+</html>

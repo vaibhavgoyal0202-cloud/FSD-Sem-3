@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Student Dashboard</h1>
+
+        <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="Search student...">
+            <select id="filterBranch">
+                <option value="">All Branches</option>
+            </select>
+            <select id="filterYear">
+                <option value="">All Years</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+            </select>
+            <button type="button" class="btn-save" id="openModalBtn">Add Student</button>
+        </div>
+
+        <div id="studentCount" class="student-count">Total students: 0</div>
+
+        <h2>Student List</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Age</th>
+                    <th>Course</th>
+                    <th>Branch</th>
+                    <th>Year</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+        </table>
+    </div>
+
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModalBtn">&times;</span>
+            <h2 id="modalTitle">Add Student</h2>
+            <form id="studentForm">
+                <label>
+                    Full Name
+                    <input type="text" id="name" required>
+                </label>
+                <label>
+                    Email
+                    <input type="email" id="email" required>
+                </label>
+                <label>
+                    Age
+                    <input type="number" id="age" required>
+                </label>
+                <label>
+                    Course
+                    <input type="text" id="course" required>
+                </label>
+                <label>
+                    Branch
+                    <select id="branch" required>
+                        <option value="">Select Branch</option>
+                        <option value="DS">DS</option>
+                        <option value="CSE">CSE</option>
+                        <option value="ELCE">ELCE</option>
+                        <option value="ECE">ECE</option>
+                        <option value="AIML">AIML</option>
+                    </select>
+                </label>
+                <label>
+                    Year
+                    <select id="year" required>
+                        <option value="">Select Year</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                </label>
+                <div class="full-width actions">
+                    <button type="submit" class="btn-save" id="submitBtn">Add Student</button>
+                    <button type="button" class="btn-cancel" id="cancelBtn" style="display:none;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const storageKey = 'students';
+        let students = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        let editingId = null;
+
+        const form = document.getElementById('studentForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const ageInput = document.getElementById('age');
+        const courseInput = document.getElementById('course');
+        const branchInput = document.getElementById('branch');
+        const yearInput = document.getElementById('year');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const tableBody = document.getElementById('studentTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const filterBranch = document.getElementById('filterBranch');
+        const filterYear = document.getElementById('filterYear');
+        const modal = document.getElementById('studentModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const modalTitle = document.getElementById('modalTitle');
+        const studentCount = document.getElementById('studentCount');
+
+        function saveStudents() {
+            localStorage.setItem(storageKey, JSON.stringify(students));
+        }
+
+        function populateFilters() {
+            const branches = [...new Set(students.map(student => student.branch).filter(Boolean))].sort();
+            filterBranch.innerHTML = '<option value="">All Branches</option>';
+            ['DS', 'CSE', 'ELCE', 'ECE', 'AIML'].forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch;
+                option.textContent = branch;
+                filterBranch.appendChild(option);
+            });
+            branches.filter(branch => !['DS', 'CSE', 'ELCE', 'ECE', 'AIML'].includes(branch)).forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch;
+                option.textContent = branch;
+                filterBranch.appendChild(option);
+            });
+        }
+
+        function getFilteredStudents() {
+            const searchText = searchInput.value.toLowerCase();
+            return students.filter(student => {
+                const matchesSearch = !searchText ||
+                    student.name.toLowerCase().includes(searchText) ||
+                    student.email.toLowerCase().includes(searchText) ||
+                    student.course.toLowerCase().includes(searchText) ||
+                    student.branch.toLowerCase().includes(searchText);
+
+                const matchesBranch = !filterBranch.value || student.branch === filterBranch.value;
+                const matchesYear = !filterYear.value || student.year === filterYear.value;
+
+                return matchesSearch && matchesBranch && matchesYear;
+            });
+        }
+
+        function renderStudents() {
+            tableBody.innerHTML = '';
+            const filteredStudents = getFilteredStudents();
+            studentCount.textContent = `Showing ${filteredStudents.length} of ${students.length} students`;
+
+            if (filteredStudents.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7">No students found.</td></tr>';
+                return;
+            }
+
+            filteredStudents.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.name}</td>
+                    <td>${student.email}</td>
+                    <td>${student.age}</td>
+                    <td>${student.course}</td>
+                    <td>${student.branch}</td>
+                    <td>${student.year}</td>
+                    <td>
+                        <button class="edit-btn" onclick="editStudent('${student.id}')">Edit</button>
+                        <button class="delete-btn" onclick="deleteStudent('${student.id}')">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function resetForm() {
+            form.reset();
+            editingId = null;
+            submitBtn.textContent = 'Add Student';
+            cancelBtn.style.display = 'none';
+            modalTitle.textContent = 'Add Student';
+        }
+
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            editingId = id;
+            nameInput.value = student.name;
+            emailInput.value = student.email;
+            ageInput.value = student.age;
+            courseInput.value = student.course;
+            branchInput.value = student.branch;
+            yearInput.value = student.year;
+            submitBtn.textContent = 'Save Changes';
+            cancelBtn.style.display = 'inline-block';
+            modalTitle.textContent = 'Edit Student';
+            modal.style.display = 'flex';
+        }
+
+        function deleteStudent(id) {
+            const confirmDelete = confirm('Delete this student?');
+            if (!confirmDelete) return;
+
+            students = students.filter(s => s.id !== id);
+            saveStudents();
+            renderStudents();
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const studentData = {
+                id: editingId || Date.now().toString(),
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                age: ageInput.value.trim(),
+                course: courseInput.value.trim(),
+                branch: branchInput.value.trim(),
+                year: yearInput.value
+            };
+
+            if (!studentData.name || !studentData.email || !studentData.age || !studentData.course || !studentData.branch || !studentData.year) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            const existingStudent = students.find(s => s.email.toLowerCase() === studentData.email.toLowerCase());
+
+            if (existingStudent && existingStudent.id !== editingId) {
+                alert('Student already exists. Email already registered.');
+                return;
+            }
+
+            if (editingId) {
+                students = students.map(s => s.id === editingId ? studentData : s);
+            } else {
+                students.push(studentData);
+            }
+
+            saveStudents();
+            populateFilters();
+            renderStudents();
+            resetForm();
+            modal.style.display = 'none';
+        });
+
+        cancelBtn.addEventListener('click', function () {
+            resetForm();
+            modal.style.display = 'none';
+        });
+        openModalBtn.addEventListener('click', function () {
+            resetForm();
+            modal.style.display = 'flex';
+        });
+        closeModalBtn.addEventListener('click', function () {
+            resetForm();
+            modal.style.display = 'none';
+        });
+        window.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                resetForm();
+                modal.style.display = 'none';
+            }
+        });
+        searchInput.addEventListener('input', renderStudents);
+        filterBranch.addEventListener('change', renderStudents);
+        filterYear.addEventListener('change', renderStudents);
+
+        populateFilters();
+        renderStudents();
+    </script>
+</body>
+</html>
