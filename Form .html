@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration Form</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #dbeafe, #f8fafc);
+
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .form-container {
+            width: 400px;
+            padding: 30px;
+
+            background-color: white;
+
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+
+            box-sizing: border-box;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2563eb;
+            outline: none;
+        }
+
+        .gender {
+            display: flex;
+            gap: 15px;
+        }
+
+        .gender input {
+            width: auto;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px;
+
+            border: none;
+            border-radius: 6px;
+
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .submit {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .reset {
+            background-color: #e5e7eb;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+
+        <h2>Student Registration</h2>
+
+        <form>
+
+            <label for="name">Name</label>
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <label>Gender</label>
+
+            <div class="gender">
+                <label>
+                    <input type="radio" name="gender" value="male">
+                    Male
+                </label>
+
+                <label>
+                    <input type="radio" name="gender" value="female">
+                    Female
+                </label>
+            </div>
+
+            <label for="course">Course</label>
+
+            <select id="course">
+                <option value="">Select Course</option>
+                <option value="cse">Computer Science</option>
+                <option value="ds">Data Science</option>
+                <option value="ece">Electronics</option>
+            </select>
+
+            <label for="message">Message</label>
+
+            <textarea
+                id="message"
+                rows="4"
+                placeholder="Write something..."
+            ></textarea>
+
+            <div class="buttons">
+
+                <button type="submit" class="submit">
+                    Submit
+                </button>
+
+                <button type="reset" class="reset">
+                    Reset
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+    <script>
+
+        const nameInput = document.getElementById("name");
+
+        nameInput.addEventListener("keydown", function(event) {
+            alert("Key Pressed: " + event.key);
+        });
+        
+    </script>
+        
+
+</body>
+</html>

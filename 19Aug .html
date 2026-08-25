@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mouse Event Practice</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe, #f8fafc);
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box {
+            width: 300px;
+            height: 50px;
+            background-color: #f0f0f0;
+            border: 2px solid #ccc;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Mouse Event Practice</h2>
+
+    <!-- mouseover, mouseout, onclick, dblclick, mousedown, mouseup -->
+
+    <div
+        id="mouseOverBox"
+        class="box"
+        onmouseover="mouseOverEvent()"
+        onmouseout="mouseOutEvent()">
+        Hover Over Me
+    </div>
+
+    <div
+        id="alertBox"
+        class="box"
+        onclick="clickEvent()">
+        Click Me
+    </div>
+
+    <div
+        id="doubleClickBox"
+        class="box"
+        ondblclick="doubleClickEvent()">
+        Double Click Me
+    </div>
+
+    <div
+        id="mouseDownBox"
+        class="box"
+        onmousedown="mouseDownEvent()">
+        Press Mouse Button
+    </div>
+
+    <div
+        id="mouseUpBox"
+        class="box"
+        onmouseup="mouseUpEvent()">
+        Release Mouse Button
+    </div>
+
+
+    <script>
+
+        function mouseOverEvent() {
+            alert("Mouse Over Event Triggered!");
+        }
+
+        function mouseOutEvent() {
+            alert("Mouse Out Event Triggered!");
+        }
+
+        function clickEvent() {
+            alert("Click Event Triggered!");
+        }
+
+        function doubleClickEvent() {
+            alert("Double Click Event Triggered!");
+        }
+
+        function mouseDownEvent() {
+            alert("Mouse Down Event Triggered!");
+        }
+
+        function mouseUpEvent() {
+            alert("Mouse Up Event Triggered!");
+        }
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Keyboard Event Practice</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #dbeafe, #f8fafc);
+
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .form-container {
+            width: 400px;
+            padding: 30px;
+
+            background-color: white;
+
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+
+            box-sizing: border-box;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2563eb;
+            outline: none;
+        }
+
+        .gender {
+            display: flex;
+            gap: 15px;
+        }
+
+        .gender input {
+            width: auto;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px;
+
+            border: none;
+            border-radius: 6px;
+
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .submit {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .reset {
+            background-color: #e5e7eb;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container" id="formContainer">
+
+        <h2>Keyboard Event Practice</h2>
+
+        <form>
+
+            <label for="name">OnKeyup</label>
+            <input
+                type="text"
+                id="name"
+            >
+
+            <label for="email">OnKeydown</label>
+            <input
+                type="text"
+                id="email"
+            >
+
+            <label for="password">OnKeypress</label>
+            <input
+                type="text"
+                id="password"
+            >
+
+        </form>
+
+    </div>
+
+
+    <script>
+
+        const formContainer = document.getElementById("formContainer");
+
+        const keyupInput = document.getElementById("name");
+
+        const keydownInput = document.getElementById("email");
+
+
+        // KEYUP
+        keyupInput.addEventListener("keyup", function() {
+
+            formContainer.style.backgroundColor = keyupInput.value;
+
+        });
+
+
+        // KEYDOWN
+        keydownInput.addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter") {
+
+                formContainer.style.backgroundColor =
+                    keydownInput.value;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Keyboard Event + Form</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe, #f8fafc);
+
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Form */
+        form {
+            width: 350px;
+            padding: 25px;
+
+            background-color: white;
+
+            border: 2px solid #333;
+            border-radius: 15px;
+        }
+
+        p.input {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        /* Keyboard Event Box */
+        #keyboardBox {
+            width: 350px;
+            height: 120px;
+
+            margin-top: 20px;
+
+            background-color: #f0f0f0;
+            border: 3px solid #333;
+            border-radius: 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 20px;
+        }
+
+        /* Message */
+        #message {
+            margin-top: 20px;
+
+            padding: 12px 25px;
+
+            background-color: white;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+
+            font-size: 18px;
+
+            min-width: 300px;
+            text-align: center;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h2>Keyboard Event Practice</h2>
+
+
+    <!-- FORM -->
+
+    <form id="myForm">
+
+        <p class="input">Name</p>
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter your name"
+        >
+
+        <p class="input">Email</p>
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+        >
+
+        <p class="input">Password</p>
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+        >
+
+        <button type="submit">
+            Submit
+        </button>
+
+    </form>
+
+
+    <!-- KEYBOARD EVENT BOX -->
+
+    <div id="keyboardBox">
+        Press a key on your keyboard
+    </div>
+
+
+    <!-- MESSAGE -->
+
+    <div id="message">
+        Waiting for a keyboard action...
+    </div>
+
+
+    <script>
+
+        const form = document.getElementById("myForm");
+        const keyboardBox = document.getElementById("keyboardBox");
+        const message = document.getElementById("message");
+
+
+        // KEY DOWN
+        form.addEventListener("keydown", function(event) {
+
+            message.innerText =
+                " Key Down: " + event.key;
+
+            keyboardBox.style.backgroundColor = "#dbeafe";
+
+        });
+
+
+        // KEY UP
+        form.addEventListener("keyup", function(event) {
+
+            message.innerText =
+                " Key Up: " + event.key;
+
+            keyboardBox.style.backgroundColor = "#f0f0f0";
+
+        });
+
+
+        // INPUT EVENT
+        form.addEventListener("input", function(event) {
+
+            message.innerText =
+                " You typed: " + event.target.value;
+
+        });
+
+
+        // FORM SUBMIT
+        form.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            message.innerText =
+                " Form Submitted Successfully!";
+
+        });
+
+    </script>
+
+</body>
+
+</html>
