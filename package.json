@@ -1,5 +1,18 @@
 {
+  "name": "fsd-student-dashboard",
+  "version": "1.0.0",
+  "description": "Full Stack Student Information Dashboard (React + Node.js)",
+  "scripts": {
+    "server": "cd server && npm start",
+    "server:dev": "cd server && npm run dev",
+    "client": "cd \"student dashboard\" && npm run dev",
+    "client:build": "cd \"student dashboard\" && npm run build",
+    "dev": "npx concurrently \"npm run server\" \"npm run client\""
+  },
   "dependencies": {
     "react-router-dom": "^7.18.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }
