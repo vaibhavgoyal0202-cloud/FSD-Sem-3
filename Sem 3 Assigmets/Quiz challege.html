@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JS Quiz Challenge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    :root {
+  --primary: #4a90e2;
+  --success: #2ecc71;
+  --danger: #e74c3c;
+  --warning: #f1c40f;
+  --bg: #f4f7f6;
+  --card-bg: #ffffff;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.quiz-container {
+  background: var(--card-bg);
+  width: 90%;
+  max-width: 500px;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Styles */
+#start-screen h2 {
+  color: #333;
+  margin-top: 0;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 5px;
+}
+
+.form-group input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+}
+
+.form-row .form-group {
+  flex: 1;
+}
+
+/* Header Styles */
+#quiz-header {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+#student-info-bar {
+  font-size: 0.9rem;
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 8px;
+  background-color: #f0f4f8;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+#quiz-stats {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* Timer Styles */
+#timer-container {
+  margin-bottom: 20px;
+}
+
+#timer-text {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+#timer-bar-bg {
+  width: 100%;
+  height: 8px;
+  background-color: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#timer-bar {
+  height: 100%;
+  width: 100%;
+  background-color: var(--primary);
+  transition: width 1s linear, background-color 0.3s ease;
+}
+
+#timer-bar.warning {
+  background-color: var(--warning);
+}
+
+#timer-bar.danger {
+  background-color: var(--danger);
+}
+
+/* Question & Button Styles */
+#question-text {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.btn-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn {
+  background-color: #f0f0f0;
+  border: 2px solid #ddd;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.btn:hover:not([disabled]) {
+  background-color: #e2e8f0;
+  border-color: var(--primary);
+}
+
+.btn.correct {
+  background-color: #d4edda;
+  border-color: var(--success);
+  color: #155724;
+}
+
+.btn.wrong {
+  background-color: #f8d7da;
+  border-color: var(--danger);
+  color: #721c24;
+}
+
+.feedback {
+  margin-top: 15px;
+  font-weight: bold;
+  text-align: center;
+}
+
+#start-btn, .next-btn, #restart-btn {
+  width: 100%;
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px;
+  font-size: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+#start-btn:hover, .next-btn:hover, #restart-btn:hover {
+  background-color: #357abd;
+}
+
+/* Result Summary Box */
+.result-details {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  padding: 12px 16px;
+  border-radius: 8px;
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+.result-details p {
+  margin: 6px 0;
+  color: #444;
+}
+
+.score-summary {
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+<body>
+
+  <div class="quiz-container">
+    
+    <!-- Student Registration / Start Screen -->
+    <div id="start-screen">
+      <h2>Student Details 📝</h2>
+      <form id="student-form">
+        <div class="form-group">
+          <label for="student-name">Full Name</label>
+          <input type="text" id="student-name" placeholder="e.g. John Doe" required>
+        </div>
+
+        <div class="form-group">
+          <label for="student-roll">Roll Number</label>
+          <input type="text" id="student-roll" placeholder="e.g. 101" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="student-class">Class</label>
+            <input type="text" id="student-class" placeholder="e.g. 10" required>
+          </div>
+
+          <div class="form-group">
+            <label for="student-section">Section</label>
+            <input type="text" id="student-section" placeholder="e.g. A" required>
+          </div>
+        </div>
+
+        <button type="submit" id="start-btn">Start Quiz</button>
+      </form>
+    </div>
+
+    <!-- Student Info Header & Quiz Progress -->
+    <div id="quiz-header" class="hidden">
+      <div id="student-info-bar">
+        👤 <span id="header-student-name"></span> | Roll: <span id="header-student-roll"></span> (<span id="header-student-class"></span>-<span id="header-student-section"></span>)
+      </div>
+      <div id="quiz-stats">
+        <span id="progress">Question 1 of 10</span>
+        <span id="score-tracker">Score: <span id="current-score">0</span></span>
+      </div>
+    </div>
+
+    <!-- Timer Bar Section -->
+    <div id="timer-container" class="hidden">
+      <div id="timer-text">Time Left: <span id="time-left">15</span>s</div>
+      <div id="timer-bar-bg">
+        <div id="timer-bar"></div>
+      </div>
+    </div>
+
+    <!-- Main Quiz Card -->
+    <div id="quiz-card" class="hidden">
+      <h2 id="question-text">Loading question...</h2>
+      <div id="answer-buttons" class="btn-grid">
+        <!-- Buttons injected by JS -->
+      </div>
+      <div id="feedback" class="feedback hidden"></div>
+      <button id="next-btn" class="next-btn hidden">Next Question</button>
+    </div>
+
+    <!-- Final Results Screen -->
+    <div id="result-screen" class="hidden">
+      <h2>Quiz Completed! 🎉</h2>
+      
+      <!-- Student Summary Card -->
+      <div class="result-details">
+        <p><strong>Name:</strong> <span id="result-student-name"></span></p>
+        <p><strong>Roll No:</strong> <span id="result-student-roll"></span></p>
+        <p><strong>Class & Section:</strong> <span id="result-student-class"></span> - <span id="result-student-section"></span></p>
+      </div>
+
+      <p class="score-summary">Your final score is <span id="final-score">0</span> out of <span id="total-questions">0</span>.</p>
+      <button id="restart-btn">Take Quiz Again</button>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+<script>
+    const questions = [
+  {
+    question: "What does HTML stand for?",
+    answers: [
+      { text: "Hyper Text Markup Language", correct: true },
+      { text: "High Tech Modern Language", correct: false },
+      { text: "Hyper Transfer Method Language", correct: false },
+      { text: "Home Tool Markup Language", correct: false }
+    ]
+  },
+  {
+    question: "Which keyword is used to declare a block-scoped variable in JS?",
+    answers: [
+      { text: "var", correct: false },
+      { text: "let", correct: true },
+      { text: "set", correct: false },
+      { text: "define", correct: false }
+    ]
+  },
+  {
+    question: "Which CSS property changes the background color of an element?",
+    answers: [
+      { text: "color", correct: false },
+      { text: "canvas-bg", correct: false },
+      { text: "background-color", correct: true },
+      { text: "fill-style", correct: false }
+    ]
+  },
+  {
+    question: "Which built-in JS method converts JSON text into a JavaScript object?",
+    answers: [
+      { text: "JSON.parse()", correct: true },
+      { text: "JSON.stringify()", correct: false },
+      { text: "JSON.toObject()", correct: false },
+      { text: "JSON.convert()", correct: false }
+    ]
+  },
+  {
+    question: "What is the correct HTML element for inserting a line break?",
+    answers: [
+      { text: "<lb>", correct: false },
+      { text: "<break>", correct: false },
+      { text: "<br>", correct: true },
+      { text: "<line>", correct: false }
+    ]
+  },
+  {
+    question: "Which array method returns a new array with all elements that pass a test?",
+    answers: [
+      { text: "map()", correct: false },
+      { text: "filter()", correct: true },
+      { text: "forEach()", correct: false },
+      { text: "reduce()", correct: false }
+    ]
+  },
+  {
+    question: "How do you select an element with id 'header' in CSS?",
+    answers: [
+      { text: ".header", correct: false },
+      { text: "*header", correct: false },
+      { text: "#header", correct: true },
+      { text: "header", correct: false }
+    ]
+  },
+  {
+    question: "What will `typeof NaN` evaluate to in JavaScript?",
+    answers: [
+      { text: "'number'", correct: true },
+      { text: "'NaN'", correct: false },
+      { text: "'undefined'", correct: false },
+      { text: "'null'", correct: false }
+    ]
+  },
+  {
+    question: "Which HTTP status code represents 'Not Found'?",
+    answers: [
+      { text: "200", correct: false },
+      { text: "500", correct: false },
+      { text: "403", correct: false },
+      { text: "404", correct: true }
+    ]
+  },
+  {
+    question: "Which feature in modern JavaScript allows expanding an iterable into individual elements?",
+    answers: [
+      { text: "Rest Operator", correct: false },
+      { text: "Spread Operator (...)", correct: true },
+      { text: "Destructuring", correct: false },
+      { text: "Template Literals", correct: false }
+    ]
+  }
+];
+
+const QUESTION_TIME_LIMIT = 20;
+
+let currentQuestionIndex = 0;
+let score = 0;
+let timer;
+let timeLeft = QUESTION_TIME_LIMIT;
+let studentData = {};
+
+// DOM Elements
+const studentForm = document.getElementById("student-form");
+const startScreen = document.getElementById("start-screen");
+const restartButton = document.getElementById("restart-btn");
+
+const questionElement = document.getElementById("question-text");
+const answerButtonsElement = document.getElementById("answer-buttons");
+const nextButton = document.getElementById("next-btn");
+const feedbackElement = document.getElementById("feedback");
+const progressElement = document.getElementById("progress");
+const currentScoreElement = document.getElementById("current-score");
+
+const quizCard = document.getElementById("quiz-card");
+const resultScreen = document.getElementById("result-screen");
+const finalScoreElement = document.getElementById("final-score");
+const totalQuestionsElement = document.getElementById("total-questions");
+
+const timerContainer = document.getElementById("timer-container");
+const timeLeftElement = document.getElementById("time-left");
+const timerBar = document.getElementById("timer-bar");
+
+// Handle Form Submission & Quiz Start
+studentForm.addEventListener("submit", function (e) {
+  e.preventDefault(); // Prevent page reload on submit
+
+  // Store student input
+  studentData = {
+    name: document.getElementById("student-name").value,
+    roll: document.getElementById("student-roll").value,
+    class: document.getElementById("student-class").value,
+    section: document.getElementById("student-section").value
+  };
+
+  // Populate Header Student Info
+  document.getElementById("header-student-name").innerText = studentData.name;
+  document.getElementById("header-student-roll").innerText = studentData.roll;
+  document.getElementById("header-student-class").innerText = studentData.class;
+  document.getElementById("header-student-section").innerText = studentData.section;
+
+  startQuiz();
+});
+
+restartButton.addEventListener("click", () => {
+  // Show start screen again to allow changing details or retaking
+  resultScreen.classList.add("hidden");
+  startScreen.classList.remove("hidden");
+});
+
+function startQuiz() {
+  currentQuestionIndex = 0;
+  score = 0;
+  currentScoreElement.innerText = score;
+
+  startScreen.classList.add("hidden");
+  resultScreen.classList.add("hidden");
+  quizCard.classList.remove("hidden");
+  document.getElementById("quiz-header").classList.remove("hidden");
+  timerContainer.classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion() {
+  resetState();
+  let currentQuestion = questions[currentQuestionIndex];
+  progressElement.innerText = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+  questionElement.innerText = currentQuestion.question;
+
+  currentQuestion.answers.forEach(answer => {
+    const button = document.createElement("button");
+    button.innerText = answer.text;
+    button.classList.add("btn");
+    if (answer.correct) {
+      button.dataset.correct = answer.correct;
+    }
+    button.addEventListener("click", selectAnswer);
+    answerButtonsElement.appendChild(button);
+  });
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = QUESTION_TIME_LIMIT;
+  timeLeftElement.innerText = timeLeft;
+  updateTimerBar();
+
+  timer = setInterval(() => {
+    timeLeft--;
+    timeLeftElement.innerText = timeLeft;
+    updateTimerBar();
+
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerBar() {
+  const percentage = (timeLeft / QUESTION_TIME_LIMIT) * 100;
+  timerBar.style.width = `${percentage}%`;
+
+  timerBar.classList.remove("warning", "danger");
+  if (timeLeft <= 5) {
+    timerBar.classList.add("danger");
+  } else if (timeLeft <= 9) {
+    timerBar.classList.add("warning");
+  }
+}
+
+function handleTimeout() {
+  feedbackElement.innerText = "⏰ Time's up!";
+  feedbackElement.style.color = "var(--danger)";
+  
+  disableButtons(); // <--- Disables all option buttons & reveals correct answer
+  
+  feedbackElement.classList.remove("hidden");
+  nextButton.classList.remove("hidden");
+}
+
+function resetState() {
+  clearInterval(timer);
+  nextButton.classList.add("hidden");
+  feedbackElement.classList.add("hidden");
+  feedbackElement.innerText = "";
+  while (answerButtonsElement.firstChild) {
+    answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+  }
+}
+
+function selectAnswer(e) {
+  clearInterval(timer);
+  const selectedBtn = e.target;
+  const isCorrect = selectedBtn.dataset.correct === "true";
+
+  if (isCorrect) {
+    selectedBtn.classList.add("correct");
+    score++;
+    currentScoreElement.innerText = score;
+    feedbackElement.innerText = "Correct! ✨";
+    feedbackElement.style.color = "var(--success)";
+  } else {
+    selectedBtn.classList.add("wrong");
+    feedbackElement.innerText = "Incorrect! ❌";
+    feedbackElement.style.color = "var(--danger)";
+  }
+
+  disableButtons();
+  feedbackElement.classList.remove("hidden");
+  nextButton.classList.remove("hidden");
+}
+
+function disableButtons() {
+  Array.from(answerButtonsElement.children).forEach(button => {
+    if (button.dataset.correct === "true") {
+      button.classList.add("correct"); // Highlights correct answer in green
+    }
+    button.disabled = true; // <--- Disables the button so user CANNOT click any option
+  });
+}
+
+nextButton.addEventListener("click", () => {
+  currentQuestionIndex++;
+  if (currentQuestionIndex < questions.length) {
+    showQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  clearInterval(timer);
+  quizCard.classList.add("hidden");
+  document.getElementById("quiz-header").classList.add("hidden");
+  timerContainer.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  // Populate Final Results Page with Student Info
+  document.getElementById("result-student-name").innerText = studentData.name;
+  document.getElementById("result-student-roll").innerText = studentData.roll;
+  document.getElementById("result-student-class").innerText = studentData.class;
+  document.getElementById("result-student-section").innerText = studentData.section;
+
+  finalScoreElement.innerText = score;
+  totalQuestionsElement.innerText = questions.length;
+}
+</script>
